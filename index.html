@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Payment</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#f4f6f9;
+  color:#252b36;
+  font-family:Arial,Helvetica,sans-serif;
+  padding:18px 12px;
+}
+
+.wrapper{max-width:440px;margin:0 auto}
+
+.header{
+  background:#fff;
+  padding:19px 20px;
+  border:1px solid #e7eaf0;
+  border-radius:12px 12px 0 0;
+}
+
+.header-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.merchant{
+  font-size:20px;
+  font-weight:700;
+  color:#202b40;
+  overflow-wrap:anywhere;
+}
+
+.status{
+  font-size:10px;
+  font-weight:700;
+  color:#247548;
+  background:#eaf7ef;
+  padding:7px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+.header-sub{
+  font-size:12px;
+  color:#89919f;
+  margin-top:7px;
+}
+
+.main{
+  background:#fff;
+  border:1px solid #e7eaf0;
+  border-top:0;
+  border-radius:0 0 12px 12px;
+  overflow:hidden;
+}
+
+.amount-area{
+  padding:22px 18px;
+  text-align:center;
+  background:#fafbfd;
+  border-bottom:1px solid #e9edf2;
+}
+
+.label{
+  font-size:11px;
+  color:#858d9a;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  font-weight:600;
+}
+
+.amount{
+  color:#202d45;
+  font-size:36px;
+  font-weight:800;
+  margin-top:8px;
+}
+
+.details{
+  padding:16px 19px;
+  border-bottom:1px solid #e9edf2;
+}
+
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 0;
+  font-size:13px;
+}
+
+.row-name{color:#858d9a}
+
+.row-value{
+  font-weight:700;
+  color:#28364d;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.copy{
+  background:#f0f4fb;
+  border:1px solid #dfe7f3;
+  border-radius:6px;
+  color:#315b98;
+  font-size:10px;
+  font-weight:700;
+  padding:7px 10px;
+  cursor:pointer;
+}
+
+.customer-row{display:none}
+
+.qr-area{
+  padding:25px 18px;
+  text-align:center;
+  border-bottom:1px solid #e9edf2;
+}
+
+.heading{
+  font-size:16px;
+  font-weight:700;
+  color:#26344b;
+}
+
+.subheading{
+  font-size:12px;
+  line-height:1.6;
+  color:#89919e;
+  margin-top:7px;
+}
+
+.qr-box{
+  width:218px;
+  min-height:218px;
+  margin:18px auto 12px;
+  border:1px solid #e7eaf0;
+  border-radius:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:12px;
+  background:#fff;
+}
+
+#qrcode img,#qrcode canvas{
+  max-width:100%;
+  height:auto;
+}
+
+.qr-note{
+  font-size:11px;
+  color:#89919e;
+  line-height:1.6;
+}
+
+.utr-area{padding:23px 18px}
+
+.utr-label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  color:#46536a;
+  margin-top:17px;
+}
+
+.utr-input{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  border:1px solid #dce2eb;
+  border-radius:7px;
+  font-size:15px;
+  outline:none;
+}
+
+.utr-input:focus{border-color:#3769b0}
+
+.submit{
+  width:100%;
+  background:#24569b;
+  border:0;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  border-radius:7px;
+  padding:15px;
+  margin-top:13px;
+  cursor:pointer;
+}
+
+.submit:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.message{
+  display:none;
+  padding:12px;
+  margin-top:12px;
+  font-size:12px;
+  line-height:1.5;
+  border-radius:7px;
+}
+
+.error{
+  display:block;
+  background:#fff0f0;
+  color:#a32626;
+}
+
+.success{
+  display:block;
+  background:#edf8f0;
+  color:#25683c;
+}
+
+.timer{
+  margin-top:17px;
+  background:#fff8ed;
+  border:1px solid #f4e7cd;
+  border-radius:7px;
+  text-align:center;
+  padding:12px;
+  color:#9a6724;
+  font-size:12px;
+}
+
+.expired{
+  display:none;
+  color:#a32626;
+  background:#fff0f0;
+  padding:12px;
+  border-radius:7px;
+  margin-top:12px;
+  font-size:12px;
+  text-align:center;
+}
+
+.footer{
+  padding:17px 12px;
+  text-align:center;
+  color:#8a93a1;
+  font-size:10px;
+  line-height:1.7;
+}
+
+@media(max-width:350px){
+  .amount{font-size:31px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <header class="header">
+    <div class="header-top">
+      <div class="merchant" id="appName">Merchant Payment</div>
+      <div class="status">UPI PAYMENT</div>
+    </div>
+    <div class="header-sub">Complete your payment using UPI</div>
+  </header>
+
+  <main class="main">
+
+    <section class="amount-area">
+      <div class="label">Amount Payable</div>
+      <div class="amount" id="amount">₹0.00</div>
+    </section>
+
+    <section class="details">
+
+      <div class="row customer-row" id="customerRow">
+        <span class="row-name">Customer Name</span>
+        <strong class="row-value" id="customerName"></strong>
+      </div>
+
+      <div class="row">
+        <span class="row-name">UPI ID</span>
+        <strong class="row-value" id="upiDisplay"></strong>
+        <button class="copy" id="copyUpi" type="button">COPY</button>
+      </div>
+
+      <div class="row">
+        <span class="row-name">Payment Amount</span>
+        <strong class="row-value" id="amountDisplay"></strong>
+        <button class="copy" id="copyAmount" type="button">COPY</button>
+      </div>
+
+    </section>
+
+    <section class="qr-area">
+      <div class="heading">Scan QR Code to Pay</div>
+      <p class="subheading">
+        Scan the QR code below using any supported UPI application.
+      </p>
+
+      <div class="qr-box">
+        <div id="qrcode"></div>
+      </div>
+
+      <p class="qr-note">
+        Please verify the recipient name and amount in your UPI app
+        before confirming your payment.
+      </p>
+    </section>
+
+    <section class="utr-area">
+
+      <div class="heading">Payment Verification</div>
+
+      <p class="subheading">
+        After completing your payment, enter the UTR number
+        displayed by your UPI application.
+      </p>
+
+      <form id="utrForm">
+
+        <label class="utr-label" for="utr">
+          12-Digit UTR / Transaction ID
+        </label>
+
+        <input
+          class="utr-input"
+          id="utr"
+          type="text"
+          inputmode="numeric"
+          maxlength="12"
+          pattern="[0-9]{12}"
+          placeholder="Enter 12-digit UTR"
+          autocomplete="off"
+          required
+        >
+
+        <button class="submit" id="submitBtn" type="submit">
+          Submit Payment Details
+        </button>
+
+      </form>
+
+      <div id="message" class="message"></div>
+
+      <div id="expired" class="expired">
+        Payment session expired. Please request a new payment link.
+      </div>
+
+      <div class="timer">
+        Time remaining: <strong id="countdown">05:00</strong>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Payment instructions provided by the merchant.<br>
+    Payment confirmation is subject to merchant verification.<br>
+    Never share your UPI PIN, password or OTP.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  const params = new URLSearchParams(location.search);
+
+  const app = (params.get("app") || "Merchant Payment").slice(0,60);
+  const customer = (params.get("customer") || "").slice(0,80);
+  const upi = (params.get("upi") || "").trim();
+  const amountValue = Number(params.get("amount"));
+
+  const validAmount = Number.isFinite(amountValue) && amountValue > 0;
+  const validUpi = /^[\w.-]{2,256}@[A-Za-z]{2,64}$/.test(upi);
+  const ready = validAmount && validUpi;
+
+  const amount = validAmount ? amountValue.toFixed(2) : "";
+
+  const formatted = validAmount
+    ? "₹" + amountValue.toLocaleString("en-IN",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+      })
+    : "Invalid amount";
+
+  document.title = app + " - Payment";
+  document.getElementById("appName").textContent = app;
+  document.getElementById("amount").textContent = formatted;
+  document.getElementById("amountDisplay").textContent = formatted;
+
+  document.getElementById("upiDisplay").textContent =
+    validUpi ? upi : "Invalid or missing UPI ID";
+
+  if(customer.trim()){
+    document.getElementById("customerRow").style.display = "flex";
+    document.getElementById("customerName").textContent = customer;
+  }
+
+  const paymentLink = ready
+    ? "upi://pay?" + new URLSearchParams({
+        pa:upi,
+        pn:app,
+        am:amount,
+        cu:"INR",
+        tn:"Payment to " + app
+      }).toString()
+    : "";
+
+  if(ready && window.QRCode){
+
+    new QRCode(document.getElementById("qrcode"),{
+      text:paymentLink,
+      width:190,
+      height:190,
+      colorDark:"#17243d",
+      colorLight:"#ffffff",
+      correctLevel:QRCode.CorrectLevel.M
+    });
+
+  }else{
+
+    document.getElementById("qrcode").textContent =
+      "A valid amount and UPI ID are required to generate the QR code.";
+
+  }
+
+  function copy(value,button){
+
+    if(!value)return;
+
+    if(navigator.clipboard && window.isSecureContext){
+
+      navigator.clipboard.writeText(value).then(()=>{
+
+        button.textContent = "COPIED";
+        setTimeout(()=>button.textContent="COPY",1500);
+
+      }).catch(()=>alert("Unable to copy. Please copy manually."));
+
+    }else{
+
+      alert("Copy manually: " + value);
+
+    }
+  }
+
+  document.getElementById("copyUpi").onclick=function(){
+    copy(validUpi ? upi : "",this);
+  };
+
+  document.getElementById("copyAmount").onclick=function(){
+    copy(validAmount ? amount : "",this);
+  };
+
+  let remaining = 300;
+  let expired = false;
+
+  const countdown = document.getElementById("countdown");
+  const expiredBox = document.getElementById("expired");
+  const submitBtn = document.getElementById("submitBtn");
+  const utr = document.getElementById("utr");
+
+  function timer(){
+
+    countdown.textContent =
+      String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+      String(remaining%60).padStart(2,"0");
+
+    if(remaining <= 0){
+
+      expired = true;
+      expiredBox.style.display = "block";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Session Expired";
+      utr.disabled = true;
+
+      return;
+    }
+
+    remaining--;
+    setTimeout(timer,1000);
+
+  }
+
+  timer();
+
+  document.getElementById("utrForm").addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    const message = document.getElementById("message");
+    const reference = utr.value.trim();
+
+    message.className = "message";
+    message.textContent = "";
+
+    if(!ready){
+
+      message.className = "message error";
+      message.textContent = "Invalid payment link. Check the amount and UPI ID.";
+      return;
+
+    }
+
+    if(expired){
+
+      message.className = "message error";
+      message.textContent = "Payment session has expired.";
+      return;
+
+    }
+
+    if(!/^\d{12}$/.test(reference)){
+
+      message.className = "message error";
+      message.textContent = "Enter a valid 12-digit UTR number.";
+      return;
+
+    }
+
+    message.className = "message success";
+    message.textContent =
+      "Your UTR format has been checked. It has not been sent to the merchant. Actual payment verification is still required.";
+
+  });
+
+})();
+</script>
+
+</body>
+</html>
